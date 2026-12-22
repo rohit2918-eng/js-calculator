@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Calculator</title>
+  <!-- Load Tailwind CSS for responsive layout and utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter font from Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Set Inter as the primary font family */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Smooth hover and active transitions for calculator buttons */
+    .calc-btn {
+      transition: transform 0.08s ease, filter 0.15s ease, box-shadow 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .calc-btn:hover {
+      filter: brightness(1.12);
+    }
+
+    .calc-btn:active,
+    .calc-btn.is-active {
+      transform: scale(0.95);
+      filter: brightness(0.95);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-900 text-slate-100 flex flex-col items-center justify-center p-4">
+
+  <!-- Main Calculator Container -->
+  <main class="w-full max-w-xs sm:max-w-sm bg-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-700/60" aria-label="Calculator">
+
+    <!-- Display Screen showing previous operand/operator and current operand -->
+    <div class="bg-slate-900 rounded-2xl p-4 sm:p-5 mb-5 text-right min-h-[104px] flex flex-col justify-between border border-slate-700/50 overflow-hidden" aria-live="polite">
+      <div id="previous-operand" class="text-slate-400 text-sm sm:text-base font-medium min-h-[1.5rem] tracking-wide break-all"></div>
+      <div id="current-operand" class="text-slate-50 text-3xl sm:text-4xl font-semibold tracking-tight break-all leading-tight">0</div>
+    </div>
+
+    <!-- 4-Column Button Grid -->
+    <div class="grid grid-cols-4 gap-3" id="buttons-grid">
+      <!-- Row 1: Clear, Delete, Divide -->
+      <button type="button" data-action="clear" data-key="Escape" class="calc-btn col-span-2 h-14 sm:h-16 rounded-2xl bg-slate-600 text-slate-50 text-lg sm:text-xl font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-slate-400">C</button>
+      <button type="button" data-action="delete" data-key="Backspace" class="calc-btn h-14 sm:h-16 rounded-2xl bg-slate-600 text-slate-50 text-base sm:text-lg font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-slate-400">DEL</button>
+      <button type="button" data-operator="÷" data-key="/" class="calc-btn h-14 sm:h-16 rounded-2xl bg-blue-500 text-white text-2xl font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-blue-300">÷</button>
+
+      <!-- Row 2: 7, 8, 9, Multiply -->
+      <button type="button" data-number="7" data-key="7" class="calc-btn h-14 sm:h-16 rounded-2xl bg-slate-700 text-slate-50 text-xl font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-slate-500">7</button>
+      <button type="button" data-number="8" data-key="8" class="calc-btn h-14 sm:h-16 rounded-2xl bg-slate-700 text-slate-50 text-xl font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-slate-500">8</button>
+      <button type="button" data-number="9" data-key="9" class="calc-btn h-14 sm:h-16 rounded-2xl bg-slate-700 text-slate-50 text-xl font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-slate-500">9</button>
+      <button type="button" data-operator="×" data-key="*" class="calc-btn h-14 sm:h-16 rounded-2xl bg-blue-500 text-white text-2xl font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-blue-300">×</button>
+
+      <!-- Row 3: 4, 5, 6, Subtract -->
+      <button type="button" data-number="4" data-key="4" class="calc-btn h-14 sm:h-16 rounded-2xl bg-slate-700 text-slate-50 text-xl font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-slate-500">4</button>
+      <button type="button" data-number="5" data-key="5" class="calc-btn h-14 sm:h-16 rounded-2xl bg-slate-700 text-slate-50 text-xl font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-slate-500">5</button>
+      <button type="button" data-number="6" data-key="6" class="calc-btn h-14 sm:h-16 rounded-2xl bg-slate-700 text-slate-50 text-xl font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-slate-500">6</button>
+      <button type="button" data-operator="−" data-key="-" class="calc-btn h-14 sm:h-16 rounded-2xl bg-blue-500 text-white text-2xl font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-blue-300">−</button>
+
+      <!-- Row 4: 1, 2, 3, Add -->
+      <button type="button" data-number="1" data-key="1" class="calc-btn h-14 sm:h-16 rounded-2xl bg-slate-700 text-slate-50 text-xl font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-slate-500">1</button>
+      <button type="button" data-number="2" data-key="2" class="calc-btn h-14 sm:h-16 rounded-2xl bg-slate-700 text-slate-50 text-xl font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-slate-500">2</button>
+      <button type="button" data-number="3" data-key="3" class="calc-btn h-14 sm:h-16 rounded-2xl bg-slate-700 text-slate-50 text-xl font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-slate-500">3</button>
+      <button type="button" data-operator="+" data-key="+" class="calc-btn h-14 sm:h-16 rounded-2xl bg-blue-500 text-white text-2xl font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-blue-300">+</button>
+
+      <!-- Row 5: 0, Decimal, Equals -->
+      <button type="button" data-number="0" data-key="0" class="calc-btn col-span-2 h-14 sm:h-16 rounded-2xl bg-slate-700 text-slate-50 text-xl font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-slate-500">0</button>
+      <button type="button" data-number="." data-key="." class="calc-btn h-14 sm:h-16 rounded-2xl bg-slate-700 text-slate-50 text-2xl font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-slate-500">.</button>
+      <button type="button" data-action="equals" data-key="Enter" class="calc-btn h-14 sm:h-16 rounded-2xl bg-emerald-500 text-white text-2xl font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-emerald-300">=</button>
+    </div>
+  </main>
+
+  <!-- Subtle Keyboard Hint -->
+  <p class="mt-4 text-xs text-slate-400 text-center">
+    Keyboard supported: <span class="text-slate-300">0–9</span>, <span class="text-slate-300">+ − * /</span>, <span class="text-slate-300">Enter</span>, <span class="text-slate-300">Backspace</span>, <span class="text-slate-300">Esc</span>
+  </p>
+
+  <script>
+    // DOM References
+    const previousEl = document.getElementById("previous-operand");
+    const currentEl = document.getElementById("current-operand");
+    const buttonsGrid = document.getElementById("buttons-grid");
+
+    // Calculator State (No eval() used)
+    let current = "0";
+    let previous = "";
+    let operator = null;
+    let shouldResetCurrent = false;
+
+    /**
+     * Updates the calculator display with the current and previous operands.
+     */
+    function updateDisplay() {
+      currentEl.textContent = current;
+      previousEl.textContent = operator ? `${previous} ${operator}` : "";
+    }
+
+    /**
+     * Appends a digit or decimal point to the current operand.
+     * Prevents multiple decimals and handles post-calculation reset.
+     */
+    function appendNumber(num) {
+      if (current === "Error") current = "0";
+
+      if (shouldResetCurrent) {
+        current = num === "." ? "0." : num;
+        shouldResetCurrent = false;
+        return updateDisplay();
+      }
+
+      // Prevent adding more than one decimal point
+      if (num === "." && current.includes(".")) return;
+
+      // Replace leading zero unless entering a decimal point
+      if (current === "0" && num !== ".") {
+        current = num;
+      } else {
+        current += num;
+      }
+      updateDisplay();
+    }
+
+    /**
+     * Stores the selected operator and computes any pending operation first.
+     */
+    function chooseOperator(op) {
+      if (current === "Error") return;
+
+      if (operator !== null && !shouldResetCurrent) {
+        compute();
+      }
+
+      previous = current;
+      operator = op;
+      shouldResetCurrent = true;
+      updateDisplay();
+    }
+
+    /**
+     * Performs the arithmetic calculation safely without eval().
+     * Handles division by zero and floating-point precision issues.
+     */
+    function compute() {
+      if (operator === null || shouldResetCurrent) return;
+
+      const a = parseFloat(previous);
+      const b = parseFloat(current);
+      if (Number.isNaN(a) || Number.isNaN(b)) return;
+
+      let result;
+      switch (operator) {
+        case "+":
+          result = a + b;
+          break;
+        case "−":
+          result = a - b;
+          break;
+        case "×":
+          result = a * b;
+          break;
+        case "÷":
+          result = b === 0 ? "Error" : a / b;
+          break;
+        default:
+          return;
+      }
+
+      // Normalize floating-point precision (e.g., 0.1 + 0.2 -> 0.3)
+      current = result === "Error" ? "Error" : String(Number(result.toPrecision(12)));
+      operator = null;
+      previous = "";
+      shouldResetCurrent = true;
+      updateDisplay();
+    }
+
+    /**
+     * Resets the calculator back to its initial state.
+     */
+    function clearAll() {
+      current = "0";
+      previous = "";
+      operator = null;
+      shouldResetCurrent = false;
+      updateDisplay();
+    }
+
+    /**
+     * Removes the last character from the current operand.
+     */
+    function deleteLast() {
+      if (shouldResetCurrent || current === "Error") {
+        current = "0";
+        shouldResetCurrent = false;
+      } else {
+        current = current.length > 1 ? current.slice(0, -1) : "0";
+      }
+      updateDisplay();
+    }
+
+    /**
+     * Briefly highlights the matching button when triggered via keyboard.
+     */
+    function flashButton(key) {
+      const normalizedKey = key === "=" ? "Enter" : key;
+      const btn = buttonsGrid.querySelector(`[data-key="${CSS.escape(normalizedKey)}"]`);
+      if (!btn) return;
+      btn.classList.add("is-active");
+      setTimeout(() => btn.classList.remove("is-active"), 100);
+    }
+
+    // Handle pointer/touch clicks on the button grid
+    buttonsGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+
+      if (btn.dataset.number !== undefined) appendNumber(btn.dataset.number);
+      else if (btn.dataset.operator) chooseOperator(btn.dataset.operator);
+      else if (btn.dataset.action === "equals") compute();
+      else if (btn.dataset.action === "clear") clearAll();
+      else if (btn.dataset.action === "delete") deleteLast();
+    });
+
+    // Handle full keyboard support
+    window.addEventListener("keydown", (e) => {
+      if ((e.key >= "0" && e.key <= "9") || e.key === ".") {
+        appendNumber(e.key);
+        flashButton(e.key);
+      } else if (e.key === "+") {
+        chooseOperator("+");
+        flashButton(e.key);
+      } else if (e.key === "-") {
+        chooseOperator("−");
+        flashButton(e.key);
+      } else if (e.key === "*") {
+        chooseOperator("×");
+        flashButton(e.key);
+      } else if (e.key === "/") {
+        e.preventDefault();
+        chooseOperator("÷");
+        flashButton(e.key);
+      } else if (e.key === "Enter" || e.key === "=") {
+        e.preventDefault();
+        compute();
+        flashButton(e.key);
+      } else if (e.key === "Backspace") {
+        deleteLast();
+        flashButton(e.key);
+      } else if (e.key === "Escape") {
+        clearAll();
+        flashButton(e.key);
+      }
+    });
+
+    // Initialize display on load
+    updateDisplay();
+  </script>
+</body>
+</html>
